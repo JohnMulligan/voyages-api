@@ -25,33 +25,6 @@ services:
       MARIADB_PASSWORD: "voyages"
 
 
-  voyages-solr:
-    image: "solr:8.5.2"
-    container_name: "voyages-solr"
-    hostname: "voyages-solr"
-    restart: "on-failure"
-    ports:
-      - "127.0.0.1:8983:8983"
-    networks:
-      - "voyages"
-    volumes:
-      - "solr_volume:/var/solr"
-      - "./src/solr:/srv/voyages/solr"
-    environment:
-      SOLR_JAVA_MEM: "-Xms1g -Xmx1g"
-
-  voyages-redis:
-    image: "redis:3.2.12-alpine"
-    container_name: "voyages-redis"
-    hostname: "voyages-redis"
-    restart: "on-failure"
-    ports:
-      - "127.0.0.1:6379:6379"
-    networks:
-      - "voyages"
-    volumes:
-      - "redis_volume:/data"
-
   voyages-api:
     image: "voyages-api"
     container_name: "voyages-api"
@@ -61,7 +34,6 @@ services:
       - "voyages"
     depends_on:
       - "voyages-mysql"
-      - "voyages-redis"
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
@@ -90,23 +62,6 @@ services:
       dockerfile: "../../docker/stats/Dockerfile"
     command: ${STATS_CMD:-}
 
-  voyages-people-networks:
-    image: "voyages-people-networks"
-    container_name: "voyages-people-networks"
-    hostname: "voyages-people-networks"
-    restart: "on-failure"
-    networks:
-      - "voyages"
-    depends_on:
-      - "voyages-api"
-    ports:
-      - "127.0.0.1:5006:5006"
-    volumes:
-      - "./src/people-networks:/srv/voyages-people-networks"
-    build:
-      context: "./src/people-networks"
-      dockerfile: "../../docker/people-networks/Dockerfile"
-    command: ${PEOPLE_NETWORKS_CMD:-}
 
   voyages-geo-networks:
     image: "voyages-geo-networks"
@@ -126,19 +81,6 @@ services:
       dockerfile: "../../docker/geo-networks/Dockerfile"
     command: ${GEO_NETWORKS_CMD:-}
 
-  voyages-adminer:
-    image: "adminer:latest"
-    container_name: "voyages-adminer"
-    hostname: "voyages-adminer"
-    restart: "on-failure"
-    depends_on:
-      - "voyages-mysql"
-    ports:
-      - "127.0.0.1:8080:8080"
-    networks:
-      - "voyages"
-    environment:
-      ADMINER_DEFAULT_SERVER: "voyages-mysql"
 
 networks:
     voyages:
@@ -150,5 +92,3 @@ networks:
 
 volumes:
   mariadb_volume: {}
-  solr_volume: {}
-  redis_volume: {}
